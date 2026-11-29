@@ -2,6 +2,7 @@
 	import { getContext } from 'svelte';
 	import type { Writable } from 'svelte/store';
 	import Info from '$lib/components/icons/Info.svelte';
+	import Markdown from './Markdown.svelte';
 	import { showSettings } from '$lib/stores';
 	import { ERROR_CODE_TRANSLATIONS } from '$lib/utils/quota';
 
@@ -108,12 +109,15 @@
 </script>
 
 <div
-	class="my-1.5 flex w-full flex-col items-start gap-2 rounded-2xl bg-black/[0.03] p-3 text-gray-700 dark:bg-white/[0.04] dark:text-gray-300"
+	class="my-1.5 flex w-full flex-col items-start gap-2 rounded-2xl bg-base-1000/[0.03] px-3 py-2 text-base-500 dark:bg-base-0/[0.04] dark:text-base-400"
 >
 	<div class="flex w-full items-start gap-2">
-		<Info className="mt-0.5 size-4 shrink-0 text-red-500 dark:text-red-400" strokeWidth="1.8" />
-		<div class="min-w-0 flex-1 break-words text-[0.8125rem] leading-5 font-normal">
-			{parsed.message}
+		<Info className="mt-0.5 size-4 shrink-0 text-base-400 dark:text-base-500" strokeWidth="1.8" />
+
+		<div
+			class="markdown-prose min-w-0 text-[0.8125rem]! leading-5! text-base-500! dark:text-base-400! [&_p]:leading-5!"
+		>
+			<Markdown content={parsed.message} allowRemoteContent={false} editCodeBlock={false} />
 		</div>
 	</div>
 
@@ -124,14 +128,14 @@
 					href={parsed.action_url}
 					target="_blank"
 					rel="noopener noreferrer"
-					class="inline-flex items-center gap-1.5 rounded-lg bg-black px-3 py-1.5 text-xs font-medium text-white transition hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200"
+					class="inline-flex items-center gap-1.5 rounded-lg bg-base-900 px-3 py-1.5 text-xs font-medium text-base-0 transition hover:bg-base-1000 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
 				>
 					<span>{$i18n.t('Upgrade / View Plan')}</span>
 				</a>
 			{/if}
 			<button
 				type="button"
-				class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+				class="inline-flex items-center gap-1.5 rounded-lg border border-base-100 bg-base-0 px-3 py-1.5 text-xs font-medium text-base-700 transition hover:bg-base-50 dark:border-base-800 dark:bg-base-850 dark:text-base-200 dark:hover:bg-base-800"
 				on:click={() => showSettings.set('plan')}
 			>
 				<span>{$i18n.t('View Usage')}</span>
