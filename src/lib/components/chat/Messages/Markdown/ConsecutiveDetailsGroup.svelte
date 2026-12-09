@@ -13,6 +13,7 @@
 	import CheckCircle from '$lib/components/icons/CheckCircle.svelte';
 	import XMark from '$lib/components/icons/XMark.svelte';
 	import FullHeightIframe from '$lib/components/common/FullHeightIframe.svelte';
+	import TextMorph from '$lib/components/common/TextMorph.svelte';
 	import type { MCPAppEmbed } from '$lib/components/chat/Messages/MCPApp.svelte';
 	import { agentViewName, type AgentView } from '$lib/components/chat/Messages/agentViews';
 	import { toolCallLabel } from '$lib/components/chat/Messages/builtinToolLabels';
@@ -362,10 +363,13 @@
 				<!-- Summary text -->
 				<div class="flex-1 line-clamp-1">
 					{#if groupLabel}
-						<span
-							class="text-base-400 dark:text-base-500 {hasActiveDetails ? 'shimmer' : ''}"
-							title={`${prefixText} ${summaryText}`}>{groupLabel}</span
-						>
+						<!-- While the group is still running its label changes as each call lands
+						     ("Ran 1 command" -> "Ran 2 commands"). Morph instead of swapping, so the
+						     letters both labels share stay put. Falls back to plain text when reduced
+						     motion is on; TextMorph handles that itself. -->
+						<span class="text-base-400 dark:text-base-500" title={`${prefixText} ${summaryText}`}>
+							<TextMorph text={groupLabel} animateWidth={false} />
+						</span>
 					{:else if actionText}
 						<span class="text-base-500 dark:text-base-400 {hasActiveDetails ? 'shimmer' : ''}"
 							>{actionText}</span
