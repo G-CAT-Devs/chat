@@ -32,15 +32,15 @@ Browser -> Chat backend -> quota-translator:8090 -> OmniRoute (core.gcat.ir) -> 
 
 ## ۲. پوشش زیرسیستم‌ها
 
-| زیرسیستم | وضعیت پوشش | توضیح |
-| :--- | :--- | :--- |
-| **Chat inference** | ✅ تحت سهمیه | از طریق اتصال OpenAI به `http://quota-translator:8090/v1` با JWT کاربر. |
-| **عنوان/برچسب/خلاصهٔ گفتگو (Tasks)** | ✅ با کاربرِ همان چت | `generate_chat_completion` با `user` همان درخواست صدا زده می‌شود. مدل task باید در `allowed_models` پلن باشد (مثلاً `gcat-1-hera`) وگرنه `403 model_not_allowed` برمی‌گردد. مصرف به کلید همان کاربر ثبت می‌شود. |
-| **Embeddings / RAG** | ❌ خارج از translator | translator مسیر embeddings ندارد. `RAG_OPENAI_API_BASE_URL` را صریحاً به سرویس مستقیم (با کلید جدا) تنظیم کنید تا درخواست embedding به translator ارسال نشود؛ در غیر این صورت RAG خطای 404 می‌گیرد. |
-| **تولید/ویرایش تصویر** | ❌ خارج از translator | تنظیمات `image_generation.openai.*` مستقل است و از سهمیهٔ گفتگو کسر نمی‌شود. |
-| **صدا (STT/TTS)** | ❌ خارج از translator | `AUDIO_STT_*` و `AUDIO_TTS_*` مستقل‌اند. |
-| **Realtime Voice** | ❌ خارج از translator | WebSocket مستقیم است و آداپتور سهمیه ندارد. |
-| **Tool/Function calling داخل چت** | ✅ تحت سهمیه | همان درخواست `/v1/chat/completions` با همان JWT و کلید کاربر است. |
+| زیرسیستم                             | وضعیت پوشش            | توضیح                                                                                                                                                                                                           |
+| :----------------------------------- | :-------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Chat inference**                   | ✅ تحت سهمیه          | از طریق اتصال OpenAI به `http://quota-translator:8090/v1` با JWT کاربر.                                                                                                                                         |
+| **عنوان/برچسب/خلاصهٔ گفتگو (Tasks)** | ✅ با کاربرِ همان چت  | `generate_chat_completion` با `user` همان درخواست صدا زده می‌شود. مدل task باید در `allowed_models` پلن باشد (مثلاً `gcat-1-hera`) وگرنه `403 model_not_allowed` برمی‌گردد. مصرف به کلید همان کاربر ثبت می‌شود. |
+| **Embeddings / RAG**                 | ❌ خارج از translator | translator مسیر embeddings ندارد. `RAG_OPENAI_API_BASE_URL` را صریحاً به سرویس مستقیم (با کلید جدا) تنظیم کنید تا درخواست embedding به translator ارسال نشود؛ در غیر این صورت RAG خطای 404 می‌گیرد.             |
+| **تولید/ویرایش تصویر**               | ❌ خارج از translator | تنظیمات `image_generation.openai.*` مستقل است و از سهمیهٔ گفتگو کسر نمی‌شود.                                                                                                                                    |
+| **صدا (STT/TTS)**                    | ❌ خارج از translator | `AUDIO_STT_*` و `AUDIO_TTS_*` مستقل‌اند.                                                                                                                                                                        |
+| **Realtime Voice**                   | ❌ خارج از translator | WebSocket مستقیم است و آداپتور سهمیه ندارد.                                                                                                                                                                     |
+| **Tool/Function calling داخل چت**    | ✅ تحت سهمیه          | همان درخواست `/v1/chat/completions` با همان JWT و کلید کاربر است.                                                                                                                                               |
 
 هیچ زیرسیستم خارج از جدول بالا نباید در UI به‌عنوان «تحت پوشش سهمیه» نمایش داده شود.
 
