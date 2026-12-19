@@ -333,6 +333,12 @@ class UserInfoResponse(UserStatus):
     is_active: bool = False
 
 
+class UserPublicProfileResponse(BaseModel):
+    id: str
+    name: str
+    profile_image_url: str | None = None
+
+
 class UserIdNameResponse(BaseModel):
     id: str
     name: str

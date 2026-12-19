@@ -5,10 +5,21 @@ export interface PlanLimits {
 	daily_tokens?: number;
 	weekly_tokens?: number;
 	monthly_tokens?: number;
+	five_hour_usd?: number | null;
+	daily_usd?: number | null;
+	weekly_usd?: number | null;
+	monthly_usd?: number | null;
 	daily_cost_cents?: number;
 	weekly_cost_cents?: number;
 	monthly_cost_cents?: number;
 	rpm?: number;
+}
+
+export interface UsdUsage {
+	used_usd?: number;
+	limit_usd?: number;
+	percent?: number | null;
+	reset_at?: string;
 }
 
 export interface PlanUsageStats {
@@ -21,9 +32,10 @@ export interface PlanUsageStats {
 	daily_cost_cents?: number;
 	weekly_cost_cents?: number;
 	monthly_cost_cents?: number;
-	daily?: { used_usd?: number; limit_usd?: number; percent?: number; reset_at?: string };
-	weekly?: { used_usd?: number; limit_usd?: number; percent?: number; reset_at?: string };
-	monthly?: { used_usd?: number; limit_usd?: number; percent?: number; reset_at?: string };
+	five_hour?: UsdUsage;
+	daily?: UsdUsage;
+	weekly?: UsdUsage;
+	monthly?: UsdUsage;
 }
 
 export interface PlanResponse {

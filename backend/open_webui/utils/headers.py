@@ -26,6 +26,20 @@ log = logging.getLogger(__name__)
 
 USER_GROUPS_PLACEHOLDERS = ('{{USER_GROUPS}}', '{{USER_GROUP_IDS}}')
 
+# Connection-level custom headers must never replace the identity that this
+# server minted for the request. They are applied last for provider-specific
+# needs, so protected names are filtered out explicitly.
+_PROTECTED_FORWARD_HEADERS = {
+    FORWARD_USER_INFO_HEADER_JWT,
+    FORWARD_USER_INFO_HEADER_USER_ID,
+    FORWARD_USER_INFO_HEADER_USER_NAME,
+    FORWARD_USER_INFO_HEADER_USER_EMAIL,
+    FORWARD_USER_INFO_HEADER_USER_ROLE,
+    FORWARD_USER_INFO_HEADER_AUTH_TYPE,
+    FORWARD_SESSION_INFO_HEADER_CHAT_ID,
+}
+_PROTECTED_FORWARD_HEADERS_LOWER = {name.lower() for name in _PROTECTED_FORWARD_HEADERS}
+
 
 def normalize_bearer_token(token: Any) -> str:
     return token.strip() if isinstance(token, str) else token or ''
@@ -85,6 +99,19 @@ def include_user_info_headers(headers: dict, user: Optional[Any] = None, *, requ
         FORWARD_USER_INFO_HEADER_USER_EMAIL: user.email.strip(),
         FORWARD_USER_INFO_HEADER_USER_ROLE: user.role,
     }
+
+
+def _apply_custom_headers(headers: dict, custom_headers: dict) -> dict:
+    """Apply provider headers without letting them replace this server's identity."""
+    if custom_headers:
+        headers.update(
+            {
+                key: value
+                for key, value in custom_headers.items()
+                if str(key).lower() not in _PROTECTED_FORWARD_HEADERS_LOWER
+            }
+        )
+    return headers
 
 
 def custom_headers_require_user_groups(custom_headers: Optional[dict]) -> bool:
@@ -228,7 +255,7 @@ async def get_headers_and_cookies(
 
     if config.get('headers') and isinstance(config.get('headers'), dict):
         custom_headers = await get_custom_headers(config.get('headers'), user, metadata, request=request)
-        headers.update(custom_headers)
+        headers = _apply_custom_headers(headers, custom_headers)
 
     return headers, cookies
 

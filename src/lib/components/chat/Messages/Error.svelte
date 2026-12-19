@@ -45,8 +45,8 @@
 			const action = typeof errObj === 'object' && errObj !== null ? errObj.action : undefined;
 			const action_url =
 				typeof errObj === 'object' && errObj !== null
-					? errObj.action_url || 'https://ai.gcat.ir/portal/dashboard/subscription'
-					: 'https://ai.gcat.ir/portal/dashboard/subscription';
+					? errObj.action_url || '/subscription'
+					: '/subscription';
 
 			const codeStr = String(code || '').toLowerCase();
 			const isQuotaRelated =
@@ -54,6 +54,10 @@
 				codeStr.includes('quota') ||
 				codeStr.includes('plan') ||
 				codeStr.includes('rate_limit') ||
+				codeStr.includes('entitlement') ||
+				codeStr.includes('key_mapping') ||
+				codeStr.includes('model_not_allowed') ||
+				codeStr.includes('user_identity') ||
 				String(type || '').toLowerCase() === 'quota_exceeded' ||
 				action === 'upgrade';
 

@@ -482,6 +482,8 @@
 	}
 
 	onMount(async () => {
+		if (!allowGroups) return;
+
 		const res = await getGroups(localStorage.token, true).catch((error) => {
 			console.error(error);
 			return [];
@@ -578,18 +580,20 @@
 			<div>
 				{$i18n.t('Access List')}
 			</div>
-			<div class="flex gap-1">
-				<button
-					class="px-2 py-1 bg-transparent hover:bg-base-100 dark:hover:bg-base-800 rounded-lg transition text-xs font-normal flex items-center gap-1"
-					type="button"
-					on:click={() => {
-						showAddAccessModal = true;
-					}}
-				>
-					<Plus className="size-3" />
-					{$i18n.t('Add Access')}
-				</button>
-			</div>
+			{#if shareUsers || allowGroups}
+				<div class="flex gap-1">
+					<button
+						class="px-2 py-1 bg-transparent hover:bg-base-100 dark:hover:bg-base-800 rounded-lg transition text-xs font-normal flex items-center gap-1"
+						type="button"
+						on:click={() => {
+							showAddAccessModal = true;
+						}}
+					>
+						<Plus className="size-3" />
+						{$i18n.t('Add Access')}
+					</button>
+				</div>
+			{/if}
 		</div>
 
 		<!-- List -->

@@ -341,7 +341,11 @@
 								<span class="font-medium">
 									{$i18n.t('Warning: You have used {{percent}}% of your {{period}} quota.', {
 										percent: quotaStatus.highestPercent,
-										period: quotaStatus.period ? $i18n.t(quotaStatus.period) : $i18n.t('plan')
+										period: quotaStatus.period
+											? $i18n.t(
+													quotaStatus.period === 'five_hour' ? '5-Hour Limit' : quotaStatus.period
+												)
+											: $i18n.t('plan')
 									})}
 								</span>
 							</div>
