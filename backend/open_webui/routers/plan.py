@@ -86,9 +86,7 @@ async def get_user_plan(user=Depends(get_verified_user)):
         'email': user.email if hasattr(user, 'email') else '',
     }
     try:
-        payload, reason, _status = await asyncio.to_thread(
-            _panel_get, '/api/internal/v1/entitlement', params, 2.0
-        )
+        payload, reason, _status = await asyncio.to_thread(_panel_get, '/api/internal/v1/entitlement', params, 2.0)
     except Exception as exc:
         log.warning('Plan entitlement lookup failed: %s', type(exc).__name__)
         payload, reason = None, 'upstream'
@@ -126,9 +124,7 @@ async def get_user_payment_history(user=Depends(get_verified_user)):
         'email': user.email if hasattr(user, 'email') else '',
     }
     try:
-        payload, reason, _status = await asyncio.to_thread(
-            _panel_get, '/api/internal/v1/history', params, 3.0
-        )
+        payload, reason, _status = await asyncio.to_thread(_panel_get, '/api/internal/v1/history', params, 3.0)
     except Exception as exc:
         log.warning('Plan history lookup failed: %s', type(exc).__name__)
         payload, reason = None, 'upstream'
@@ -151,9 +147,7 @@ async def get_admin_subscription_plans(admin=Depends(get_verified_user)):
     if reason:
         return {'error': reason, 'plans': []}
     try:
-        payload, reason, _status = await asyncio.to_thread(
-            _panel_get, '/api/internal/v1/plans', {}, 3.0
-        )
+        payload, reason, _status = await asyncio.to_thread(_panel_get, '/api/internal/v1/plans', {}, 3.0)
     except Exception as exc:
         log.warning('Admin plans lookup failed: %s', type(exc).__name__)
         payload, reason = None, 'upstream'
@@ -176,9 +170,7 @@ async def save_admin_subscription_plan(payload: dict, admin=Depends(get_verified
         return {'error': reason}
     url = f'{GCAT_PANEL_INTERNAL_URL.rstrip("/")}/api/internal/v1/plans'
     try:
-        res = await asyncio.to_thread(
-            requests.post, url, json=payload, headers=_panel_headers(), timeout=3.0
-        )
+        res = await asyncio.to_thread(requests.post, url, json=payload, headers=_panel_headers(), timeout=3.0)
         if res.status_code in (401, 403):
             return {'error': 'unauthorized'}
         return res.json()
@@ -200,9 +192,7 @@ async def delete_admin_subscription_plan(plan_id: str, admin=Depends(get_verifie
         return {'error': reason}
     url = f'{GCAT_PANEL_INTERNAL_URL.rstrip("/")}/api/internal/v1/plans/{plan_id}'
     try:
-        res = await asyncio.to_thread(
-            requests.delete, url, headers=_panel_headers(), timeout=3.0
-        )
+        res = await asyncio.to_thread(requests.delete, url, headers=_panel_headers(), timeout=3.0)
         if res.status_code in (401, 403):
             return {'error': 'unauthorized'}
         return res.json()
