@@ -155,10 +155,10 @@
 		if (animateWidth && Math.abs(prev.width - box.width) > 0.5) {
 			// Hold the words on one line while the box is narrower than them, or the text would wrap mid-morph.
 			root.style.whiteSpace = 'nowrap';
-			const resize = root.animate(
-				[{ width: `${prev.width}px` }, { width: `${box.width}px` }],
-				{ duration, easing: EASE }
-			);
+			const resize = root.animate([{ width: `${prev.width}px` }, { width: `${box.width}px` }], {
+				duration,
+				easing: EASE
+			});
 			resize.onfinish = resize.oncancel = () => {
 				root.style.whiteSpace = '';
 			};
@@ -211,7 +211,9 @@
 	{#each words as word, w (w)}
 		<span aria-hidden="true" class="inline-block whitespace-pre">
 			{#each word as g (g.key)}
-				<span class="inline-block" {@attach (el) => register(el as HTMLSpanElement, g.key)}>{g.char}</span>
+				<span class="inline-block" {@attach (el) => register(el as HTMLSpanElement, g.key)}
+					>{g.char}</span
+				>
 			{/each}
 		</span>
 	{/each}
