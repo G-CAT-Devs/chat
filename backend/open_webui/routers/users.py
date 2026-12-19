@@ -28,6 +28,7 @@ from open_webui.models.users import (
     UserInfoListResponse,
     UserInfoResponse,
     UserModel,
+    UserPublicProfileResponse,
     UserRoleUpdateForm,
     Users,
     UserSettings,
@@ -160,6 +161,12 @@ async def search_users(
     user=Depends(get_verified_user),
     db: AsyncSession = Depends(get_async_session),
 ):
+    if user.role != 'admin':
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=ERROR_MESSAGES.ACCESS_PROHIBITED,
+        )
+
     limit = PAGE_ITEM_COUNT
 
     page = max(1, page)
@@ -794,25 +801,32 @@ async def get_user_by_id(user_id: str, user=Depends(get_admin_user), db: AsyncSe
         )
 
 
-@router.get('/{user_id}/info', response_model=UserInfoResponse)
+@router.get('/{user_id}/info', response_model=UserInfoResponse | UserPublicProfileResponse)
 async def get_user_info_by_id(
     user_id: str, user=Depends(get_verified_user), db: AsyncSession = Depends(get_async_session)
 ):
-    user = await Users.get_user_by_id(user_id, db=db)
-    if user:
-        groups = await Groups.get_groups_by_member_id(user_id, db=db)
-        return UserInfoResponse(
-            **{
-                **user.model_dump(),
-                'groups': [{'id': group.id, 'name': group.name} for group in groups],
-                'is_active': await Users.is_user_active(user_id, db=db),
-            }
-        )
-    else:
+    target_user = await Users.get_user_by_id(user_id, db=db)
+    if not target_user:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=ERROR_MESSAGES.USER_NOT_FOUND,
         )
+
+    if user.role != 'admin' and target_user.id != user.id:
+        return UserPublicProfileResponse(
+            id=target_user.id,
+            name=target_user.name,
+            profile_image_url=target_user.profile_image_url,
+        )
+
+    groups = await Groups.get_groups_by_member_id(user_id, db=db)
+    return UserInfoResponse(
+        **{
+            **target_user.model_dump(),
+            'groups': [{'id': group.id, 'name': group.name} for group in groups],
+            'is_active': await Users.is_user_active(user_id, db=db),
+        }
+    )
 
 
 @router.get('/{user_id}/oauth/sessions')

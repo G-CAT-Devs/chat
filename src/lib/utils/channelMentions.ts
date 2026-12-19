@@ -1,5 +1,4 @@
-import { searchUsers } from '$lib/apis/users';
-import { getChannelMentionApps } from '$lib/apis/channels';
+import { getChannelMembersById, getChannelMentionApps } from '$lib/apis/channels';
 
 import type { Node } from '@tiptap/pm/model';
 import type { EditorState } from '@tiptap/pm/state';
@@ -109,8 +108,15 @@ export const getChannelMentionCandidates = async (
 					queries.map(async (query) => {
 						const users: { id: string; name: string }[] = [];
 						for (let page = 1; ; page++) {
-							const result = await searchUsers(token, query, 'name', 'asc', page);
-							if (!result) throw new Error('Failed to load mention suggestions');
+							const result = await getChannelMembersById(
+								token,
+								channelId,
+								query,
+								'name',
+								'asc',
+								page
+							).catch(() => null);
+							if (!result) break;
 							users.push(...result.users);
 							if (!result.users.length || users.length >= result.total) break;
 						}

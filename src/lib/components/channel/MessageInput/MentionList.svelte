@@ -5,7 +5,7 @@
 
 	import { getChannelMentionApps } from '$lib/apis/channels';
 	import { mentionAttributes } from '$lib/utils/channelMentions';
-	import { baseModels, channels, models, config } from '$lib/stores';
+	import { baseModels, channels, models, config, user } from '$lib/stores';
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
 	import DropdownMenu from '$lib/components/common/DropdownMenu.svelte';
 	import Grid from '$lib/components/icons/Grid.svelte';
@@ -72,13 +72,15 @@
 						return null;
 					})
 				: Promise.resolve(null),
-			searchUsers(localStorage.token, requestQuery, undefined, undefined, 1, signal).catch(
-				(error) => {
-					if (signal.aborted) return null;
-					console.error('Error searching users:', error);
-					return null;
-				}
-			)
+			$user?.role === 'admin'
+				? searchUsers(localStorage.token, requestQuery, undefined, undefined, 1, signal).catch(
+						(error) => {
+							if (signal.aborted) return null;
+							console.error('Error searching users:', error);
+							return null;
+						}
+					)
+				: Promise.resolve(null)
 		]);
 
 		if (signal.aborted) return;

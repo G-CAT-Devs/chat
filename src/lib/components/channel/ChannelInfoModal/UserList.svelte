@@ -100,9 +100,17 @@
 		}, 300);
 	};
 
+	// Mirror the server rule: the roster of a public channel is admin-only; group/dm
+	// rosters stay visible to their members.
+	$: canListMembers =
+		channel?.type === 'group' || channel?.type === 'dm' || $_user?.role === 'admin';
+
 	// Immediate response to page/sort changes
-	$: if (channel !== null && page && orderBy && direction) {
+	$: if (channel !== null && canListMembers && page && orderBy && direction) {
 		getUserList();
+	} else if (channel !== null && !canListMembers) {
+		users = [];
+		total = 0;
 	}
 </script>
 

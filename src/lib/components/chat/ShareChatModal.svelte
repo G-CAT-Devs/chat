@@ -28,6 +28,21 @@
 	let accessGrants: any[] = [];
 	const i18n = getContext<Writable<i18nType>>('i18n');
 
+	const ensureLinkAccess = async () => {
+		if ($user?.role === 'admin') return;
+
+		const hasOpenLinkAccess = accessGrants.some(
+			(grant) =>
+				grant.principal_type === 'anyone' &&
+				grant.principal_id === '*' &&
+				grant.permission === 'read'
+		);
+		if (!hasOpenLinkAccess) {
+			accessGrants = [{ principal_type: 'anyone', principal_id: '*', permission: 'read' }];
+			await updateChatAccessGrants(localStorage.token, chatId, accessGrants, shareMode);
+		}
+	};
+
 	const shareLocalChat = async () => {
 		const _chat = chat;
 
@@ -35,6 +50,7 @@
 		shareUrl = `${window.location.origin}/s/${sharedChat.share_id}`;
 		console.log(shareUrl);
 		chat = await getChatById(localStorage.token, chatId);
+		await ensureLinkAccess();
 
 		return shareUrl;
 	};
@@ -72,7 +88,17 @@
 	const loadAccessGrants = async () => {
 		if (!chatId) return;
 		try {
-			accessGrants = (await getChatAccessGrants(localStorage.token, chatId)) ?? [];
+			let grants = (await getChatAccessGrants(localStorage.token, chatId)) ?? [];
+			// Non-admins can only manage link access; hide legacy user/group grants.
+			if ($user?.role !== 'admin') {
+				grants = grants.filter(
+					(grant) =>
+						grant.principal_type === 'anyone' &&
+						grant.principal_id === '*' &&
+						grant.permission === 'read'
+				);
+			}
+			accessGrants = grants;
 			shareMode = chat?.share_id
 				? ((await getChatByShareId(localStorage.token, chat.share_id))?.chat?.share_mode ?? null)
 				: null;
@@ -174,12 +200,10 @@
 					<AccessControl
 						bind:accessGrants
 						accessRoles={['read']}
-						sharePublic={$user?.permissions?.sharing?.public_chats || $user?.role === 'admin'}
-						shareOpen={$user?.permissions?.sharing?.open_chats || $user?.role === 'admin'}
-						shareUsers={($user?.permissions?.access_grants?.allow_users ?? true) ||
-							$user?.role === 'admin'}
-						allowGroups={($user?.permissions?.access_grants?.allow_groups ?? true) ||
-							$user?.role === 'admin'}
+						sharePublic={$user?.role === 'admin'}
+						shareOpen={true}
+						shareUsers={$user?.role === 'admin'}
+						allowGroups={$user?.role === 'admin'}
 						onChange={saveAccessGrants}
 					>
 						{#if accessGrants.length > 0}

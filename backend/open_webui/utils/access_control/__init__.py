@@ -251,6 +251,15 @@ async def filter_allowed_access_grants(
         return access_grants
 
     access_grants = normalize_access_grants(access_grants)
+    # Shared chats are link-only for non-admins: allow anonymous read via the
+    # share link, but never user/group grants that would expose the user directory.
+    # The link grant itself stays governed by sharing.open_chats below.
+    if resource_type == 'shared_chat' and user_role != 'admin':
+        access_grants = [
+            grant
+            for grant in access_grants
+            if (grant['principal_type'], grant['principal_id'], grant['permission']) == ('anyone', '*', 'read')
+        ]
     # Unsupported audiences are forbidden even for admins.
     if anyone_permission_key is None:
         access_grants = strip_anyone_access_grants(access_grants)
