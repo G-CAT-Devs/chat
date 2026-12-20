@@ -6,8 +6,8 @@ set -euo pipefail
 [[ "$CHAT_IMAGE" =~ ^ghcr\.io/g-cat-devs/chat-gcat@sha256:[a-f0-9]{64}$ ]] || {
   echo 'Refusing unexpected/unpinned image' >&2; exit 1;
 }
-cd /opt/chat-gcat
-[[ -f .env.production ]] || { echo 'Create /opt/chat-gcat/.env.production first' >&2; exit 1; }
+cd /opt/stacks/chat
+[[ -f .env.production ]] || { echo 'Create /opt/stacks/chat/.env.production first' >&2; exit 1; }
 [[ "$(stat -c '%a' .env.production)" == 600 ]] || {
   echo '.env.production must have mode 600' >&2; exit 1;
 }
