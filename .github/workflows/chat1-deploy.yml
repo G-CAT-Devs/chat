@@ -112,8 +112,8 @@ jobs:
           : "${VPS_PORT:?Set CHAT1_VPS_PORT}"
           [[ "$IMAGE_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
           ssh_opts=(-i "$HOME/.ssh/chat1_deploy_key" -p "$VPS_PORT" -o StrictHostKeyChecking=yes -o BatchMode=yes)
-          scp -i "$HOME/.ssh/chat1_deploy_key" -P "$VPS_PORT" -o StrictHostKeyChecking=yes compose.production.yml "$VPS_USER@$VPS_HOST:/opt/chat-gcat/compose.production.yml"
-          scp -i "$HOME/.ssh/chat1_deploy_key" -P "$VPS_PORT" -o StrictHostKeyChecking=yes deploy/deploy.sh "$VPS_USER@$VPS_HOST:/opt/chat-gcat/deploy/deploy.sh"
+          scp -i "$HOME/.ssh/chat1_deploy_key" -P "$VPS_PORT" -o StrictHostKeyChecking=yes compose.production.yml "$VPS_USER@$VPS_HOST:/opt/stacks/chat/compose.production.yml"
+          scp -i "$HOME/.ssh/chat1_deploy_key" -P "$VPS_PORT" -o StrictHostKeyChecking=yes deploy/deploy.sh "$VPS_USER@$VPS_HOST:/opt/stacks/chat/deploy/deploy.sh"
           printf '%s' "$GHCR_TOKEN" | ssh "${ssh_opts[@]}" "$VPS_USER@$VPS_HOST" "docker login ghcr.io -u '$GHCR_USER' --password-stdin >/dev/null"
-          ssh "${ssh_opts[@]}" "$VPS_USER@$VPS_HOST" "CHAT_IMAGE=ghcr.io/g-cat-devs/chat-gcat@${IMAGE_DIGEST} bash /opt/chat-gcat/deploy/deploy.sh"
+          ssh "${ssh_opts[@]}" "$VPS_USER@$VPS_HOST" "CHAT_IMAGE=ghcr.io/g-cat-devs/chat-gcat@${IMAGE_DIGEST} bash /opt/stacks/chat/deploy/deploy.sh"
           ssh "${ssh_opts[@]}" "$VPS_USER@$VPS_HOST" 'curl --fail --silent --show-error --max-time 10 -H "Host: chat.gcat.ir" https://127.0.0.1/health -k >/dev/null && curl --fail --silent --show-error --max-time 10 -H "Host: chat.g-cat.ir" https://127.0.0.1/health -k >/dev/null'
